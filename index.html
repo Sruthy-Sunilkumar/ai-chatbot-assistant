@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Smart Assistant</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Segoe UI;}
+
+body{
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+background:radial-gradient(circle,#0b1b3b,#020617);
+}
+
+/* CARD */
+.chat{
+width:420px;
+height:650px;
+background:rgba(255,255,255,0.05);
+backdrop-filter:blur(25px);
+border-radius:25px;
+box-shadow:0 0 50px rgba(0,0,0,0.8);
+display:flex;
+flex-direction:column;
+overflow:hidden;
+}
+
+/* HEADER */
+.header{
+padding:18px;
+display:flex;
+align-items:center;
+gap:12px;
+border-bottom:1px solid rgba(255,255,255,0.05);
+}
+
+.avatar{
+width:42px;height:42px;border-radius:50%;
+background:#3ba4e0;
+display:flex;align-items:center;justify-content:center;
+color:white;font-weight:bold;
+}
+
+.title{color:white;font-weight:600;}
+.status{font-size:12px;color:#22c55e;}
+
+/* CHAT AREA */
+.messages{
+flex:1;
+padding:20px;
+overflow-y:auto;
+display:flex;
+flex-direction:column;
+gap:15px;
+}
+
+/* MESSAGE */
+.msg{
+max-width:70%;
+display:flex;
+flex-direction:column;
+}
+
+.user{align-self:flex-end;}
+.bot{align-self:flex-start;}
+
+.bubble{
+padding:12px 16px;
+border-radius:20px;
+font-size:14px;
+}
+
+.user .bubble{
+background:#3ba4e0;
+color:white;
+border-bottom-right-radius:6px;
+}
+
+.bot .bubble{
+background:#1f2937;
+color:#e5e7eb;
+border-bottom-left-radius:6px;
+}
+
+.time{
+font-size:10px;
+opacity:.5;
+margin-top:4px;
+}
+
+/* INPUT */
+.input-area{
+padding:15px;
+display:flex;
+gap:10px;
+}
+
+input{
+flex:1;
+padding:14px;
+border-radius:30px;
+border:none;
+background:#020617;
+color:white;
+outline:none;
+}
+
+button{
+background:#3ba4e0;
+border:none;
+padding:12px 20px;
+border-radius:25px;
+color:white;
+cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="chat">
+
+<div class="header">
+<div class="avatar">AI</div>
+<div>
+<div class="title">Smart Assistant</div>
+<div class="status">● Online</div>
+</div>
+</div>
+
+<div id="messages" class="messages"></div>
+
+<div class="input-area">
+<input id="msg" placeholder="Type message...">
+<button onclick="send()">Send</button>
+</div>
+
+</div>
+
+<script>
+
+function time(){
+return new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+}
+
+function add(text,type){
+let chat=document.getElementById("messages");
+
+let msg=document.createElement("div");
+msg.className="msg "+type;
+
+msg.innerHTML=
+`<div class="bubble">${text}</div>
+<div class="time">${time()}</div>`;
+
+chat.appendChild(msg);
+chat.scrollTop=chat.scrollHeight;
+}
+
+function send(){
+
+let input=document.getElementById("msg");
+let text=input.value.trim();
+if(!text) return;
+
+add(text,"user");
+input.value="";
+
+fetch("/get",{
+method:"POST",
+headers:{"Content-Type":"application/x-www-form-urlencoded"},
+body:"msg="+text
+})
+.then(res=>res.text())
+.then(reply=>{
+add(reply,"bot");
+});
+}
+
+msg.addEventListener("keypress",e=>{
+if(e.key==="Enter") send();
+});
+</script>
+
+</body>
+</html>
